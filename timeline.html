@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea de Tiempo Interactiva - Por Cindy Rodríguez</title>
+    <style>
+        /* --- ESTILOS GENERALES Y BLINDADOS --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; 
+            background-color: #f5f5f5;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            display: none; 
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+        }
+
+        .slide.active {
+            display: flex; 
+            animation: aparecer 0.6s ease-in-out;
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .nav-btn {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #000;
+            background: transparent;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s, transform 0.2s;
+            z-index: 100;
+        }
+
+        .nav-btn:hover {
+            background: rgba(0,0,0,0.1);
+            transform: scale(1.05);
+        }
+
+        /* --- DIAPOSITIVA 1--- */
+        #slide-1 {
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/7/77/Nuages.gif');
+            background-size: cover;
+            background-position: center;
+            flex-direction: column;
+        }
+
+        .img-central-portada {
+            max-width: 60%;
+            max-height: 50%;
+            object-fit: contain;
+            
+        }
+
+        .texto-abajo-portada {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            color: #000;
+            text-align: left;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.7);
+        }
+
+        .texto-abajo-portada h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            letter-spacing: -1px;
+        }
+
+        .texto-abajo-portada p {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        #btn-next {
+            bottom: 40px;
+            right: 40px;
+        }
+
+        /* --- DIAPOSITIVA 2: LÍNEA DE TIEMPO --- */
+        #btn-back-home {
+            top: 40px;
+            left: 40px;
+        }
+
+        .timeline-wrapper {
+            position: relative;
+            width: 80%;
+            height: 60%;
+            display: flex;
+            align-items: center;
+        }
+
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: #000;
+            transform: translateY(-50%);
+        }
+
+        .timeline-items-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .tl-item {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .tl-item.orange { top: 10%; left: 5%; }
+        .tl-item.blue { bottom: 10%; left: 20%; flex-direction: row; }
+        .tl-item.green { top: 10%; right: 20%; }
+        .tl-item.yellow { bottom: 10%; right: 5%; flex-direction: row; }
+
+        .img-box {
+            border-radius: 15px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 2px solid #333;
+        }
+
+        .img-box.large {
+            width: 280px;
+            height: 160px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .img-box.small {
+            width: 120px;
+            height: 120px;
+            cursor: default;
+        }
+
+        .img-box.large:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .tick {
+            position: absolute;
+            width: 4px;
+            height: 25px;
+            background-color: #000;
+            bottom: -10px; 
+            left: 50%;
+        }
+        
+        .tl-item.bottom .tick {
+            top: -10px;
+            bottom: auto;
+        }
+
+        /* --- DIAPOSITIVA 3: DETALLE (CLOSEUP) --- */
+        #slide-3 {
+            padding: 50px;
+        }
+
+        #btn-prev {
+            top: 40px;
+            left: 40px;
+        }
+
+        .detail-layout {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            height: 80%;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .text-container {
+            flex: 1;
+            border: 2px solid #000;
+            border-radius: 20px;
+            padding: 30px;
+            background-color: #fff;
+            overflow-y: auto;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .text-container h2 {
+            margin-bottom: 15px;
+            color: #000;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .text-container p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .text-container ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .text-container li {
+            margin-bottom: 8px;
+        }
+
+        .center-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+        }
+
+        .bottom-timeline-detail {
+            width: 100%;
+            height: 3px;
+            background-color: #000;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .bottom-timeline-detail::after {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            width: 3px;
+            height: 15px;
+            background-color: #000;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-container">
+
+    <div id="slide-1" class="slide active">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Windows_95_stacked_logo.svg/960px-Windows_95_stacked_logo.svg.png" alt="Logotipo Windows 95" class="img-central-portada">
+        
+        <div class="texto-abajo-portada">
+            <h1>Windows 95: El salto a la modernidad</h1>
+            <p>Por: Cindy Rodríguez</p>
+        </div>
+        <button id="btn-next" class="nav-btn">→</button>
+    </div>
+
+    <div id="slide-2" class="slide">
+        <button id="btn-back-home" class="nav-btn">←</button>
+
+        <div class="timeline-wrapper">
+            <div class="timeline-line"></div>
+            
+            <div class="timeline-items-container">
+                
+                <div class="tl-item orange top">
+                    <div class="img-box large trigger-detail" 
+                         data-color="#ea652d" 
+                         data-imagen-abajo="url('https://www.revistaeyn.com/binrepository/1247x900/24c0/1200d900/none/26086/MODN/bill-gates-young0_EN1050905_MG223912417.jpg')"
+                         
+                         data-titulo-izq="Historia y contexto"
+                         data-texto-izq="<p>Lanzado el 24 de agosto de 1995 (bajo el nombre clave 'Chicago'), Windows 95 revolucionó el mercado al integrar finalmente MS-DOS y Windows en un entorno gráfico unificado y robusto.</p><p>Su objetivo era claro: reemplazar a Windows 3.1 ofreciendo una interfaz gráfica mucho más amigable que eliminara la necesidad de memorizar comandos de texto, abriendo la informática al público general. Microsoft invirtió más de 300 millones de dólares en marketing para asegurar su éxito mundial.</p>"
+                         data-titulo-der="Fenómeno cultural"
+                         data-texto-der="<p>Su lanzamiento no fue solo tecnológico, fue un evento de cultura pop sin precedentes. Microsoft pagó millones por los derechos de la canción 'Start Me Up' de The Rolling Stones para hacer énfasis en su nuevo 'Botón de Inicio'.</p><p>Se crearon campañas televisivas con estrellas de la serie <i>Friends</i> (Jennifer Aniston y Matthew Perry), y la gente hizo filas a la medianoche en las tiendas de informática, un furor nunca antes visto para un sistema operativo.</p>"
+                         style="background-color: #ea652d; background-image: url('https://wsrv.nl/?url=media.urgente24.com/p/21463cdd2dca45bc55b7aef1971a7e0a/adjuntos/319/imagenes/003/340/0003340153/800x0/smart/180117-bill-gates-ceo-microsoft.webp');">
+                    </div>
+                    <div class="img-box small" style="background-color: transparent; background-image: url('https://wsrv.nl/?url=tentulogo.com/wp-content/uploads/2024/07/78844524_546bc44a9a_o-1.jpg');"></div>
+                    <div class="tick"></div>
+                </div>
+
+                <div class="tl-item blue bottom">
+                    <div class="img-box small" style="background-color: #3d84c6; background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/0b/Windows_95_FOLDER.png');"></div>
+                    <div class="img-box large trigger-detail" 
+                         data-color="#3d84c6"
+                         data-imagen-abajo="url('https://interface-experience.org/site/wp-content/uploads/2015/01/IE-039-e1427500757636-1000x750.png')"
+                         
+                         data-titulo-izq="Características clave"
+                         data-texto-izq="<p>Windows 95 introdujo conceptos de interfaz que aún usamos en el siglo XXI:</p><ul><li><strong>El botón de Inicio y la barra de tareas:</strong> Agrupó programas, archivos y configuraciones en una ubicación lógica y de rápido acceso.</li><li><strong>Nombres de archivos largos:</strong> Acabó con la frustrante limitación de 8 caracteres de MS-DOS, permitiendo nombres descriptivos.</li><li><strong>Internet Explorer:</strong> Con sus actualizaciones (Plus!), incluyó este navegador preinstalado, iniciando la verdadera masificación de la navegación web comercial.</li></ul>"
+                         data-titulo-der="Arquitectura"
+                         data-texto-der="<p><strong>Arquitectura de 32 bits:</strong> Implementó la multitarea preferente, permitiendo que las aplicaciones corrieran de manera independiente sin bloquear todo el sistema operativo como ocurría en Windows 3.1.</p><p><strong>Tecnología Plug and Play:</strong> Por primera vez, el sistema intentaba detectar y configurar el hardware (tarjetas de sonido, impresoras) automáticamente, eliminando la necesidad de que los usuarios ajustaran <i>jumpers</i> y configuraciones manuales complejas.</p>"
+                         style="background-color: #3d84c6; background-image: url('https://i.blogs.es/d82e09/windows95-start/650_1200.webp');">
+                    </div>
+                    <div class="tick"></div>
+                </div>
+
+                <div class="tl-item green top">
+                    <div class="img-box large trigger-detail" 
+                         data-color="#70b454"
+                         data-imagen-abajo="url('https://i.ebayimg.com/images/g/-sEAAeSwFLVpfkZ-/s-l1200.webp')"
+                         
+                         data-titulo-izq="Impacto en la sociedad"
+                         data-texto-izq="<p><strong>Democratización tecnológica:</strong> Windows 95 sacó a la PC de las oficinas y universidades y la llevó al escritorio de las casas. Su interfaz amigable redujo la curva de aprendizaje dramáticamente; ahora los niños y abuelos podían usar una PC sin ser programadores.</p><p>Acompañado por el auge del formato CD-ROM, el sistema facilitó el consumo de enciclopedias interactivas (como Encarta), software educativo y entretenimiento en el hogar, marcando la era de la computadora 'Multimedia'.</p>"
+                         data-titulo-der="Cambios en la industria"
+                         data-texto-der="<p><strong>Estandarización del software:</strong> Al obtener un monopolio casi absoluto del mercado doméstico, dictó las reglas. Los desarrolladores de todo el mundo se vieron obligados a crear aplicaciones compatibles bajo la API Win32.</p><p><strong>La guerra de los navegadores:</strong> Su impacto más profundo fue conectar al mundo. La inclusión de Internet Explorer generó fuertes debates antimonopolio y dio inicio a la 'guerra de los navegadores', impulsando a toda la sociedad a la era del Internet de consumo masivo.</p>"
+                         style="background-color: #70b454; background-image: url('https://wsrv.nl/?url=i.redd.it/hqahenairzv61.jpg');">
+                    </div>
+                    <div class="img-box small" style="background-color: #70b454; background-image: url('https://wsrv.nl/?url=i.redd.it/smgx28ds98r11.png');"></div>
+                    <div class="tick"></div>
+                </div>
+
+                <div class="tl-item yellow bottom">
+                    <div class="img-box small" style="background-color: #f4c11b; background-image: url('https://wsrv.nl/?url=i.blogs.es/d7e995/ajustes-mac-diseno/840_560.jpeg');"></div>
+                    <div class="img-box large trigger-detail" 
+                         data-color="#f4c11b"
+                         data-imagen-abajo="url('https://cdn.mos.cms.futurecdn.net/6d3d46cf05532d51068b507f1b75815e-900-80.jpg')"
+                         
+                         data-titulo-izq="El cimiento moderno"
+                         data-texto-izq="<p><strong>Paradigma de UI inamovible:</strong> El concepto visual creado aquí —el 'Escritorio' como área de trabajo, la barra de tareas en la parte inferior, y la navegación a través del botón de inicio— fue tan exitoso que sigue siendo la base de los sistemas Windows 10 y Windows 11 más de 25 años después.</p><p><strong>Cultura de Productividad:</strong> Este entorno unificado sirvió como pista de despegue definitiva para la suite ofimática Microsoft Office, consolidando un estándar global de creación de documentos que revolucionó oficinas en todo el mundo.</p>"
+                         data-titulo-der="Herencia tecnológica"
+                         data-texto-der="<p><strong>El peso de la compatibilidad:</strong> El impacto de Windows 95 fue tan inmenso que Microsoft mantuvo la compatibilidad con su arquitectura heredada durante décadas.</p><p>Incluso en la actualidad, numerosos sistemas críticos heredados en cajeros automáticos, fábricas e infraestructuras gubernamentales operan con software diseñado originalmente utilizando los estándares de desarrollo (APIs) que este sistema operativo introdujo al mundo.</p>"
+                         style="background-color: #f4c11b; background-image: url('https://upload.wikimedia.org/wikipedia/en/8/89/Windows_10_desktop.png');">
+                    </div>
+                    <div class="tick"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="slide-3" class="slide">
+        <button id="btn-prev" class="nav-btn">←</button>
+        
+        <div class="detail-layout">
+            <div class="text-container" id="contenedor-izq"></div>
+
+            <div class="center-column">
+                <div id="detail-box-top" class="img-box large"></div>
+                <div id="detail-box-bottom" class="img-box large"></div>
+                <div class="bottom-timeline-detail"></div>
+            </div>
+
+            <div class="text-container" id="contenedor-der"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const slide1 = document.getElementById('slide-1');
+    const slide2 = document.getElementById('slide-2');
+    const slide3 = document.getElementById('slide-3');
+
+    const btnNext = document.getElementById('btn-next');
+    const btnBackHome = document.getElementById('btn-back-home');
+    const btnPrev = document.getElementById('btn-prev');
+    const triggerBoxes = document.querySelectorAll('.trigger-detail');
+
+    const detailBoxTop = document.getElementById('detail-box-top');
+    const detailBoxBottom = document.getElementById('detail-box-bottom');
+    const contenedorIzq = document.getElementById('contenedor-izq');
+    const contenedorDer = document.getElementById('contenedor-der');
+
+    function goToSlide(hideSlide, showSlide) {
+        hideSlide.classList.remove('active');
+        showSlide.classList.add('active');
+    }
+
+    btnNext.addEventListener('click', () => { goToSlide(slide1, slide2); });
+    btnBackHome.addEventListener('click', () => { goToSlide(slide2, slide1); });
+
+    // --- NUEVA LÓGICA DE JAVASCRIPT ---
+    triggerBoxes.forEach(box => {
+        box.addEventListener('click', function() {
+            // Recolectar datos
+            const color = this.getAttribute('data-color');
+            const bgImageTop = this.style.backgroundImage; // Toma la imagen que tenía la caja en la línea de tiempo
+            const bgImageBottom = this.getAttribute('data-imagen-abajo'); // Toma el nuevo atributo para la imagen de abajo
+            
+            const tituloIzq = this.getAttribute('data-titulo-izq');
+            const textoIzq = this.getAttribute('data-texto-izq');
+            const tituloDer = this.getAttribute('data-titulo-der');
+            const textoDer = this.getAttribute('data-texto-der');
+
+            // Insertar textos
+            contenedorIzq.innerHTML = `<h2>${tituloIzq}</h2>${textoIzq}`;
+            contenedorDer.innerHTML = `<h2>${tituloDer}</h2>${textoDer}`;
+
+            // Actualizar imagen de ARRIBA
+            detailBoxTop.style.backgroundColor = color;
+            detailBoxTop.style.backgroundImage = bgImageTop;
+            
+            // Actualizar imagen de ABAJO (Usando el nuevo atributo)
+            detailBoxBottom.style.backgroundColor = color;
+            detailBoxBottom.style.backgroundImage = bgImageBottom;
+
+            goToSlide(slide2, slide3);
+        });
+    });
+
+    btnPrev.addEventListener('click', () => { goToSlide(slide3, slide2); });
+</script>
+
+</body>
+</html>
